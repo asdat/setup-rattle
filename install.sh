@@ -33,6 +33,9 @@ else
 fi
 test -x "$home/build/rattle"
 digest=$(sha256sum "$home/build/rattle" | cut -d' ' -f1)
+if [[ -n ${CACHE_OUTPUT:-} && $digest == "$CACHE_SHA" ]]; then
+    install -D -m 755 "$home/build/rattle" "$CACHE_OUTPUT"
+fi
 echo "RATTLE_HOME=$home" >> "$GITHUB_ENV"
 echo "$home/build" >> "$GITHUB_PATH"
 printf 'home=%s\nsha256=%s\n' "$home" "$digest" >> "$GITHUB_OUTPUT"

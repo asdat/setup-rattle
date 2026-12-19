@@ -27,3 +27,19 @@ jobs:
           test -f "$RATTLE_HOME/MODULE.bazel"
           test "$HASH" = "$(sha256sum /usr/bin/true | cut -d' ' -f1)"
           rattle
+  native:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./
+      - name: Check a native Rattle theorem
+        run: |
+          cd "$RATTLE_HOME"
+          bazel build //tests/runner/halves:halves

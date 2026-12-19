@@ -5,6 +5,9 @@ branding:
   icon: terminal
   color: green
 inputs:
+  from-source:
+    description: Bypass the compiler cache and run all bootstrap stages
+    default: 'false'
   binary:
     description: Optional absolute file path or HTTPS URL for a trusted compiler
     default: ''
@@ -21,9 +24,45 @@ outputs:
 runs:
   using: composite
   steps:
+    - id: cache
+      if: inputs.binary == '' && inputs.sha256 == '' && inputs.from-source == 'false'
+      uses: actions/cache@v5
+      with:
+        path: ${{ runner.temp }}/asdat-rattle/compiler
+        key: rattle-linux-x64-f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+    - if: inputs.binary == '' && inputs.sha256 == '' && inputs.from-source == 'false' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/asdat-rattle"
+        mkdir -p "$dir"
+        # Expired artifacts and inaccessible public Actions APIs are cache misses.
+        if gh api repos/asdat/rattle-ledger/actions/artifacts/17319455759/zip > "$dir/download.zip" &&
+           unzip -p "$dir/download.zip" rattle > "$dir/candidate"; then
+          mv "$dir/candidate" "$dir/compiler"
+        else
+          echo '::notice::No prebuilt compiler available. Bootstrapping from the pinned revision.'
+        fi
     - id: install
       shell: bash
       env:
         BINARY: ${{ inputs.binary }}
         EXPECTED: ${{ inputs.sha256 }}
-      run: bash "$GITHUB_ACTION_PATH/install.sh"
+        SOURCE_ONLY: ${{ inputs.from-source }}
+      run: |
+        set -euo pipefail
+        unset CACHE_OUTPUT CACHE_SHA
+        digest=f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+        file="$RUNNER_TEMP/asdat-rattle/compiler"
+        if [[ $SOURCE_ONLY != true && $SOURCE_ONLY != false ]]; then exit 2; fi
+        if [[ $SOURCE_ONLY == true && -n "$BINARY$EXPECTED" ]]; then exit 2; fi
+        if [[ $SOURCE_ONLY == false && -z "$BINARY$EXPECTED" ]]; then
+          if [[ -f $file ]]; then
+            export BINARY="$file" EXPECTED="$digest"
+          else
+            export CACHE_OUTPUT="$file" CACHE_SHA="$digest"
+          fi
+        fi
+        bash "$GITHUB_ACTION_PATH/install.sh"
