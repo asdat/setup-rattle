@@ -1,0 +1,29 @@
+name: Setup Rattle
+description: Install a pinned Rattle toolchain from source or a checksum-pinned Linux executable
+author: asdat
+branding:
+  icon: terminal
+  color: green
+inputs:
+  binary:
+    description: Optional absolute file path or HTTPS URL for a trusted compiler
+    default: ''
+  sha256:
+    description: Required SHA-256 of the supplied executable
+    default: ''
+outputs:
+  home:
+    description: Upstream Rattle workspace containing build/rattle
+    value: ${{ steps.install.outputs.home }}
+  sha256:
+    description: SHA-256 of the installed executable
+    value: ${{ steps.install.outputs.sha256 }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        BINARY: ${{ inputs.binary }}
+        EXPECTED: ${{ inputs.sha256 }}
+      run: bash "$GITHUB_ACTION_PATH/install.sh"

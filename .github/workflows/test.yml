@@ -1,0 +1,29 @@
+name: Installer tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: fixture
+        run: |
+          echo "digest=$(sha256sum /usr/bin/true | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          if BINARY=/usr/bin/true EXPECTED=$(printf '%064d' 0) bash install.sh 2>err; then exit 1; fi
+          grep -F 'checksum mismatch' err
+      - uses: ./
+        id: setup
+        with:
+          binary: /usr/bin/true
+          sha256: ${{ steps.fixture.outputs.digest }}
+      - name: Check fixture, PATH and pinned sources
+        env:
+          HASH: ${{ steps.setup.outputs.sha256 }}
+        run: |
+          test "$(command -v rattle)" = "$RATTLE_HOME/build/rattle"
+          test -f "$RATTLE_HOME/MODULE.bazel"
+          test "$HASH" = "$(sha256sum /usr/bin/true | cut -d' ' -f1)"
+          rattle
