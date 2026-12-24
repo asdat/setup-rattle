@@ -26,7 +26,7 @@ runs:
   steps:
     - id: cache
       if: inputs.binary == '' && inputs.sha256 == '' && inputs.from-source == 'false'
-      uses: actions/cache@v5
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: ${{ runner.temp }}/asdat-rattle/compiler
         key: rattle-linux-x64-f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
