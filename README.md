@@ -21,7 +21,7 @@ jobs:
           bazel build //tests/runner/halves:halves
 ```
 
-The action checks the runner cache, then a short-lived [compiler artifact](https://github.com/asdat/rattle-ledger/actions/runs/50486337014). Both paths require SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`, also reproduced in a [second bootstrap](https://github.com/asdat-games/rattle-economy/actions/runs/50486340054). An expired artifact or missing read permission leads to a full source build on cold runners. A wrong digest fails installation. For predictable cold starts provide your own trusted binary.
+The action checks the runner cache, then downloads the [prebuilt compiler release](https://github.com/asdat/setup-rattle/releases/tag/compiler-f33002fb), then a short-lived [compiler artifact](https://github.com/asdat/rattle-ledger/actions/runs/50486337014). Every path requires SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`, also reproduced in a [second bootstrap](https://github.com/asdat-games/rattle-economy/actions/runs/50486340054). If none of them is reachable, cold runners do a full source build. A wrong digest fails installation. For predictable cold starts provide your own trusted binary.
 
 ## Reuse a compiler
 

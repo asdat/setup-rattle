@@ -38,8 +38,11 @@ runs:
         set -euo pipefail
         dir="$RUNNER_TEMP/asdat-rattle"
         mkdir -p "$dir"
-        # Expired artifacts and inaccessible public Actions APIs are cache misses.
-        if gh api repos/asdat/rattle-ledger/actions/artifacts/17319455759/zip > "$dir/download.zip" &&
+        # A download that fails is a cache miss; install.sh still checks the digest.
+        release=https://github.com/asdat/setup-rattle/releases/download/compiler-f33002fb/rattle-linux-x64
+        if curl -fsSL --retry 3 -o "$dir/candidate" "$release"; then
+          mv "$dir/candidate" "$dir/compiler"
+        elif gh api repos/asdat/rattle-ledger/actions/artifacts/17319455759/zip > "$dir/download.zip" &&
            unzip -p "$dir/download.zip" rattle > "$dir/candidate"; then
           mv "$dir/candidate" "$dir/compiler"
         else
