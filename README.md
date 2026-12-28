@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
-      - uses: asdat/setup-rattle@v1.1.0
+      - uses: asdat/setup-rattle@v1.1.1
       - run: |
           cd "$RATTLE_HOME"
           bazel build //tests/runner/halves:halves
@@ -28,7 +28,7 @@ The action checks the runner cache, then downloads the [prebuilt compiler releas
 Supply a trusted raw executable built from that revision and a digest recorded at build time. An absolute local file works too. The action checks the digest before installation. It never executes a supplied binary during setup.
 
 ```yaml
-- uses: asdat/setup-rattle@v1.1.0
+- uses: asdat/setup-rattle@v1.1.1
   with:
     binary: ${{ vars.RATTLE_BINARY_URL }}
     sha256: ${{ vars.RATTLE_BINARY_SHA256 }}
@@ -42,7 +42,7 @@ Set both variables for the fast path. No prebuilt executable is bundled. Pin the
 ## Build from source
 
 ```yaml
-- uses: asdat/setup-rattle@v1.1.0
+- uses: asdat/setup-rattle@v1.1.1
   id: toolchain
   with:
     from-source: true
